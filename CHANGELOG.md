@@ -24,8 +24,8 @@ This file contains a high-level overview of major and minor versions. For detail
 
 **Status / 상태**: ✅ **Completed** / 완료
 **Branch / 브랜치**: `main`
-**Latest Patch / 최신 패치**: v1.13.039 – Merged to main, all packages complete
-**Version Range / 버전 범위**: v1.13.001 ~ v1.13.039 (39 patches / 39개 패치)
+**Latest Patch / 최신 패치**: v1.13.041 – Code quality improvements and lint warnings resolved
+**Version Range / 버전 범위**: v1.13.001 ~ v1.13.041 (41 patches / 41개 패치)
 
 **Detailed Changes / 상세 변경사항**: [docs/CHANGELOG/CHANGELOG-v1.13.md](docs/CHANGELOG/CHANGELOG-v1.13.md)
 

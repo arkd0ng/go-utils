@@ -584,7 +584,7 @@ func RequestIDWithConfig(config RequestIDConfig) MiddlewareFunc {
 
 			// Add request ID to request context
 			// 요청 컨텍스트에 요청 ID 추가
-			ctx := context.WithValue(r.Context(), "request_id", requestID)
+			ctx := context.WithValue(r.Context(), contextKeyRequestID, requestID)
 			r = r.WithContext(ctx)
 
 			next.ServeHTTP(w, r)
@@ -756,7 +756,7 @@ func BasicAuthWithConfig(config BasicAuthConfig) MiddlewareFunc {
 
 			// Store username in context for later use
 			// 나중에 사용하기 위해 컨텍스트에 사용자 이름 저장
-			ctx := context.WithValue(r.Context(), "auth_username", username)
+			ctx := context.WithValue(r.Context(), contextKeyAuthUsername, username)
 			r = r.WithContext(ctx)
 
 			next.ServeHTTP(w, r)

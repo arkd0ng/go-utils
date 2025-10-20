@@ -2589,7 +2589,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Store app in request context for template rendering
 	// 템플릿 렌더링을 위해 요청 컨텍스트에 app 저장
-	ctx := context.WithValue(r.Context(), "app", a)
+	ctx := context.WithValue(r.Context(), contextKeyApp, a)
 	r = r.WithContext(ctx)
 
 	handler.ServeHTTP(w, r)

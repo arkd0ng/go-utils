@@ -426,7 +426,7 @@ func TestRequestID(t *testing.T) {
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Check request ID in context
 		// 컨텍스트에서 요청 ID 확인
-		requestID := r.Context().Value("request_id")
+		requestID := r.Context().Value(contextKeyRequestID)
 		if requestID == nil {
 			t.Error("Request ID not found in context")
 		}
@@ -553,7 +553,7 @@ func TestBasicAuth(t *testing.T) {
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Check username in context
 		// 컨텍스트에서 사용자 이름 확인
-		username := r.Context().Value("auth_username")
+		username := r.Context().Value(contextKeyAuthUsername)
 		if username != "admin" {
 			t.Errorf("Expected username 'admin', got '%v'", username)
 		}

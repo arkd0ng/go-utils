@@ -82,7 +82,7 @@ type Context struct {
 
 	// mu protects concurrent access to values
 	// mu는 values에 대한 동시 액세스를 보호합니다
-	mu sync.RWMutex
+	mu *sync.RWMutex
 }
 
 // contextKey is the type used for context keys.
@@ -93,6 +93,18 @@ const (
 	// contextKeyParams is the key for storing route parameters
 	// contextKeyParams는 라우트 매개변수를 저장하는 키입니다
 	contextKeyParams contextKey = "params"
+
+	// contextKeyApp is the key for storing App instance in request context
+	// contextKeyApp는 요청 컨텍스트에 App 인스턴스를 저장하는 키입니다
+	contextKeyApp contextKey = "app"
+
+	// contextKeyRequestID is the key for storing request ID in request context
+	// contextKeyRequestID는 요청 컨텍스트에 요청 ID를 저장하는 키입니다
+	contextKeyRequestID contextKey = "request_id"
+
+	// contextKeyAuthUsername is the key for storing authenticated username in request context
+	// contextKeyAuthUsername는 요청 컨텍스트에 인증된 사용자 이름을 저장하는 키입니다
+	contextKeyAuthUsername contextKey = "auth_username"
 )
 
 // NewContext creates a new Context instance wrapping an HTTP request and response.
@@ -123,6 +135,7 @@ func NewContext(w http.ResponseWriter, r *http.Request) *Context {
 		ResponseWriter: w,
 		params:         make(map[string]string),
 		values:         nil, // Lazy allocation in Set()
+		mu:             &sync.RWMutex{},
 	}
 }
 

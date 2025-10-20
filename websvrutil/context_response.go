@@ -279,7 +279,7 @@ func (c *Context) XML(code int, xml string) error {
 func (c *Context) Render(code int, name string, data interface{}) error {
 	// Get app from request context
 	// 요청 컨텍스트에서 앱 가져오기
-	app, ok := c.Request.Context().Value("app").(*App)
+	app, ok := c.Request.Context().Value(contextKeyApp).(*App)
 	if !ok || app == nil {
 		return fmt.Errorf("app not found in context")
 	}
@@ -311,7 +311,7 @@ func (c *Context) Render(code int, name string, data interface{}) error {
 func (c *Context) RenderWithLayout(code int, layoutName, templateName string, data interface{}) error {
 	// Get app from request context
 	// 요청 컨텍스트에서 앱 가져오기
-	app, ok := c.Request.Context().Value("app").(*App)
+	app, ok := c.Request.Context().Value(contextKeyApp).(*App)
 	if !ok || app == nil {
 		return fmt.Errorf("app not found in context")
 	}

@@ -10,6 +10,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 )
 
 // template.go provides HTML template engine functionality for server-side rendering.
@@ -341,7 +344,9 @@ func NewTemplateEngine(dir string) *TemplateEngine {
 func (e *TemplateEngine) addBuiltinFuncs() {
 	e.funcMap["upper"] = strings.ToUpper
 	e.funcMap["lower"] = strings.ToLower
-	e.funcMap["title"] = strings.Title
+	// Use golang.org/x/text/cases instead of deprecated strings.Title
+	// deprecated된 strings.Title 대신 golang.org/x/text/cases 사용
+	e.funcMap["title"] = cases.Title(language.English).String
 	e.funcMap["trim"] = strings.TrimSpace
 	e.funcMap["trimPrefix"] = strings.TrimPrefix
 	e.funcMap["trimSuffix"] = strings.TrimSuffix

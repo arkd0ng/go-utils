@@ -8,6 +8,10 @@ import (
 	"testing"
 )
 
+// testContextKey is a custom type for context keys used in tests
+// testContextKey는 테스트에서 사용되는 컨텍스트 키를 위한 커스텀 타입입니다
+type testContextKey string
+
 // TestNewContext tests creating a new Context.
 // TestNewContext는 새 Context 생성을 테스트합니다.
 func TestNewContext(t *testing.T) {
@@ -396,7 +400,7 @@ func TestContextWithContext(t *testing.T) {
 
 	ctx := NewContext(rec, req)
 
-	newCtx := context.WithValue(context.Background(), "key", "value")
+	newCtx := context.WithValue(context.Background(), testContextKey("key"), "value")
 	ctx2 := ctx.WithContext(newCtx)
 
 	// Should be a new context
