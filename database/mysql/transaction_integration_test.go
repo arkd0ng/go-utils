@@ -476,3 +476,280 @@ func TestTransactionIsolation(t *testing.T) {
 		tx1.Rollback()
 	})
 }
+
+// TestTransactionMethods tests transaction-specific Insert/Select/Delete methods
+// TestTransactionMethods는 트랜잭션 전용 Insert/Select/Delete 메소드를 테스트합니다
+func TestTransactionMethods(t *testing.T) {
+	ctx := context.Background()
+
+	// Setup MySQL container / MySQL 컨테이너 설정
+	mysqlContainer, err := mysql.Run(ctx,
+		"mysql:8.0",
+		mysql.WithDatabase("testdb"),
+		mysql.WithUsername("testuser"),
+		mysql.WithPassword("testpass"),
+	)
+	if err != nil {
+		t.Fatalf("failed to start MySQL container: %v", err)
+	}
+	defer func() {
+		if err := testcontainers.TerminateContainer(mysqlContainer); err != nil {
+			t.Logf("failed to terminate container: %v", err)
+		}
+	}()
+
+	dsn, err := mysqlContainer.ConnectionString(ctx)
+	if err != nil {
+		t.Fatalf("failed to get connection string: %v", err)
+	}
+
+	client, err := New(
+		WithDSN(dsn),
+		WithMaxOpenConns(5),
+		WithMaxIdleConns(2),
+	)
+	if err != nil {
+		t.Fatalf("failed to create client: %v", err)
+	}
+	defer client.Close()
+
+	t.Run("Transaction Insert methods", func(t *testing.T) {
+		// Create test table / 테스트 테이블 생성
+		_, err = client.Exec(ctx, `
+			CREATE TABLE test_tx_insert (
+				id INT AUTO_INCREMENT PRIMARY KEY,
+				name VARCHAR(100),
+				value INT
+			)
+		`)
+		if err != nil {
+			t.Fatalf("CreateTable failed: %v", err)
+		}
+		defer client.Exec(ctx, "DROP TABLE IF EXISTS test_tx_insert")
+
+		// Begin transaction / 트랜잭션 시작
+		tx, err := client.Begin(ctx)
+		if err != nil {
+			t.Fatalf("Begin failed: %v", err)
+		}
+
+		// Test Insert / Insert 테스트
+		result, err := tx.Insert("test_tx_insert", map[string]interface{}{
+			"name":  "Alice",
+			"value": 100,
+		})
+		if err != nil {
+			tx.Rollback()
+			t.Fatalf("tx.Insert failed: %v", err)
+		}
+		id1, _ := result.LastInsertId()
+		t.Logf("Inserted row with ID: %d", id1)
+
+		// Test InsertContext / InsertContext 테스트
+		result, err = tx.InsertContext(ctx, "test_tx_insert", map[string]interface{}{
+			"name":  "Bob",
+			"value": 200,
+		})
+		if err != nil {
+			tx.Rollback()
+			t.Fatalf("tx.InsertContext failed: %v", err)
+		}
+		id2, _ := result.LastInsertId()
+		t.Logf("Inserted row with ID: %d", id2)
+
+		// Commit / 커밋
+		err = tx.Commit()
+		if err != nil {
+			t.Fatalf("Commit failed: %v", err)
+		}
+
+		// Verify data / 데이터 확인
+		count, err := client.Count("test_tx_insert")
+		if err != nil {
+			t.Fatalf("Count failed: %v", err)
+		}
+		if count != 2 {
+			t.Errorf("expected 2 rows, got %d", count)
+		}
+
+		t.Logf("✅ Transaction Insert methods test passed")
+	})
+
+	t.Run("Transaction Select methods", func(t *testing.T) {
+		// Create and populate test table / 테스트 테이블 생성 및 채우기
+		_, err = client.Exec(ctx, `
+			CREATE TABLE test_tx_select (
+				id INT AUTO_INCREMENT PRIMARY KEY,
+				name VARCHAR(100),
+				value INT
+			)
+		`)
+		if err != nil {
+			t.Fatalf("CreateTable failed: %v", err)
+		}
+		defer client.Exec(ctx, "DROP TABLE IF EXISTS test_tx_select")
+
+		// Insert test data / 테스트 데이터 삽입
+		client.InsertContext(ctx, "test_tx_select", map[string]interface{}{"name": "Alice", "value": 100})
+		client.InsertContext(ctx, "test_tx_select", map[string]interface{}{"name": "Bob", "value": 200})
+		client.InsertContext(ctx, "test_tx_select", map[string]interface{}{"name": "Charlie", "value": 300})
+
+		// Begin transaction / 트랜잭션 시작
+		tx, err := client.Begin(ctx)
+		if err != nil {
+			t.Fatalf("Begin failed: %v", err)
+		}
+		defer tx.Rollback()
+
+		// Test SelectAll / SelectAll 테스트
+		rows, err := tx.SelectAll("test_tx_select")
+		if err != nil {
+			t.Fatalf("tx.SelectAll failed: %v", err)
+		}
+		if len(rows) != 3 {
+			t.Errorf("SelectAll: expected 3 rows, got %d", len(rows))
+		}
+		t.Logf("SelectAll returned %d rows", len(rows))
+
+		// Test SelectAllContext / SelectAllContext 테스트
+		rows, err = tx.SelectAllContext(ctx, "test_tx_select", "value > ?", 100)
+		if err != nil {
+			t.Fatalf("tx.SelectAllContext failed: %v", err)
+		}
+		if len(rows) != 2 {
+			t.Errorf("SelectAllContext: expected 2 rows, got %d", len(rows))
+		}
+		t.Logf("SelectAllContext returned %d rows", len(rows))
+
+		// Test SelectOne / SelectOne 테스트
+		row, err := tx.SelectOne("test_tx_select", "name = ?", "Alice")
+		if err != nil {
+			t.Fatalf("tx.SelectOne failed: %v", err)
+		}
+		if row["name"] != "Alice" {
+			t.Errorf("expected Alice, got %v", row["name"])
+		}
+		t.Logf("SelectOne returned: %v", row["name"])
+
+		// Test SelectOneContext / SelectOneContext 테스트
+		row, err = tx.SelectOneContext(ctx, "test_tx_select", "name = ?", "Bob")
+		if err != nil {
+			t.Fatalf("tx.SelectOneContext failed: %v", err)
+		}
+		if row["name"] != "Bob" {
+			t.Errorf("expected Bob, got %v", row["name"])
+		}
+		t.Logf("SelectOneContext returned: %v", row["name"])
+
+		// Test SelectColumn / SelectColumn 테스트
+		names, err := tx.SelectColumn("test_tx_select", "name")
+		if err != nil {
+			t.Fatalf("tx.SelectColumn failed: %v", err)
+		}
+		if len(names) != 3 {
+			t.Errorf("SelectColumn: expected 3 names, got %d", len(names))
+		}
+		t.Logf("SelectColumn returned %d names", len(names))
+
+		// Test SelectColumnContext / SelectColumnContext 테스트
+		values, err := tx.SelectColumnContext(ctx, "test_tx_select", "value", "value >= ?", 200)
+		if err != nil {
+			t.Fatalf("tx.SelectColumnContext failed: %v", err)
+		}
+		if len(values) != 2 {
+			t.Errorf("SelectColumnContext: expected 2 values, got %d", len(values))
+		}
+		t.Logf("SelectColumnContext returned %d values", len(values))
+
+		// Test SelectColumns / SelectColumns 테스트
+		columns, err := tx.SelectColumns("test_tx_select", []string{"name", "value"})
+		if err != nil {
+			t.Fatalf("tx.SelectColumns failed: %v", err)
+		}
+		if len(columns) != 3 {
+			t.Errorf("SelectColumns: expected 3 rows, got %d", len(columns))
+		}
+		t.Logf("SelectColumns returned %d rows", len(columns))
+
+		// Test SelectColumnsContext / SelectColumnsContext 테스트
+		columns, err = tx.SelectColumnsContext(ctx, "test_tx_select", []string{"name", "value"}, "value < ?", 300)
+		if err != nil {
+			t.Fatalf("tx.SelectColumnsContext failed: %v", err)
+		}
+		if len(columns) != 2 {
+			t.Errorf("SelectColumnsContext: expected 2 rows, got %d", len(columns))
+		}
+		t.Logf("SelectColumnsContext returned %d rows", len(columns))
+
+		tx.Commit()
+		t.Logf("✅ Transaction Select methods test passed")
+	})
+
+	t.Run("Transaction Delete methods", func(t *testing.T) {
+		// Create and populate test table / 테스트 테이블 생성 및 채우기
+		_, err = client.Exec(ctx, `
+			CREATE TABLE test_tx_delete (
+				id INT AUTO_INCREMENT PRIMARY KEY,
+				name VARCHAR(100)
+			)
+		`)
+		if err != nil {
+			t.Fatalf("CreateTable failed: %v", err)
+		}
+		defer client.Exec(ctx, "DROP TABLE IF EXISTS test_tx_delete")
+
+		// Insert test data / 테스트 데이터 삽입
+		client.InsertContext(ctx, "test_tx_delete", map[string]interface{}{"name": "Alice"})
+		client.InsertContext(ctx, "test_tx_delete", map[string]interface{}{"name": "Bob"})
+		client.InsertContext(ctx, "test_tx_delete", map[string]interface{}{"name": "Charlie"})
+
+		// Begin transaction / 트랜잭션 시작
+		tx, err := client.Begin(ctx)
+		if err != nil {
+			t.Fatalf("Begin failed: %v", err)
+		}
+
+		// Test Delete / Delete 테스트
+		result, err := tx.Delete("test_tx_delete", "name = ?", "Alice")
+		if err != nil {
+			tx.Rollback()
+			t.Fatalf("tx.Delete failed: %v", err)
+		}
+		affected, _ := result.RowsAffected()
+		if affected != 1 {
+			tx.Rollback()
+			t.Errorf("Delete: expected 1 row affected, got %d", affected)
+		}
+		t.Logf("Delete affected %d rows", affected)
+
+		// Test DeleteContext / DeleteContext 테스트
+		result, err = tx.DeleteContext(ctx, "test_tx_delete", "name = ?", "Bob")
+		if err != nil {
+			tx.Rollback()
+			t.Fatalf("tx.DeleteContext failed: %v", err)
+		}
+		affected, _ = result.RowsAffected()
+		if affected != 1 {
+			tx.Rollback()
+			t.Errorf("DeleteContext: expected 1 row affected, got %d", affected)
+		}
+		t.Logf("DeleteContext affected %d rows", affected)
+
+		// Commit / 커밋
+		err = tx.Commit()
+		if err != nil {
+			t.Fatalf("Commit failed: %v", err)
+		}
+
+		// Verify only Charlie remains / Charlie만 남았는지 확인
+		count, err := client.Count("test_tx_delete")
+		if err != nil {
+			t.Fatalf("Count failed: %v", err)
+		}
+		if count != 1 {
+			t.Errorf("expected 1 row remaining, got %d", count)
+		}
+
+		t.Logf("✅ Transaction Delete methods test passed")
+	})
+}

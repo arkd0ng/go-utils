@@ -10,6 +10,129 @@
 
 ---
 
+## [v1.14.004] - 2025-10-20
+
+### ✅ Tests / 테스트
+
+**database/mysql: Advanced Integration Tests - Select Options, Config Options, Query Stats**
+
+#### Coverage Improvement / 커버리지 개선
+
+- **Before / 이전**: 71.9% (183 tests)
+- **After / 이후**: 77.7% (208 tests)
+- **Change / 변화**: +5.8 percentage points
+- **New Tests / 신규 테스트**: 25 subtests across 3 test files
+
+#### Added / 추가
+
+**`select_options_integration_test.go` (12 subtests):**
+- ✅ **TestSelectOptions** (9 subtests):
+  - WithColumns: Column selection filtering
+  - WithOrderBy: ASC/DESC ordering
+  - WithGroupBy: Grouping with aggregates
+  - WithHaving: HAVING clause with GROUP BY
+  - WithDistinct: DISTINCT keyword
+  - SelectWhere: Conditional selection
+  - SelectWhere with options: Combined options
+  - SelectOneWhere: Single row conditional select
+  - Combined options: Multiple options together
+
+- ✅ **TestJoinOptions** (3 subtests):
+  - WithJoin (INNER JOIN): Inner join testing
+  - WithLeftJoin: Left outer join testing
+  - WithRightJoin: Right outer join testing
+
+**`config_options_integration_test.go` (12 subtests):**
+- ✅ **TestConfigurationOptions** (12 subtests):
+  - WithConnMaxIdleTime: Connection idle time configuration
+  - WithConnectTimeout: Connection timeout setting
+  - WithQueryTimeout: Query execution timeout
+  - WithMaxRetries: Retry count configuration
+  - WithRetryDelay: Delay between retries
+  - WithLogger: Custom logger injection
+  - WithQueryLogging: Query logging enablement
+  - WithSlowQueryLogging: Slow query logging
+  - WithSlowQueryThreshold: Slow query threshold
+  - WithHealthCheck: Health check enablement
+  - WithTLS: TLS configuration
+  - Combined configuration options: All options together
+
+**`query_stats_integration_test.go` (5 subtests):**
+- ✅ **TestQueryStats** (5 subtests):
+  - EnableQueryStats and GetQueryStats: Statistics tracking
+  - DisableQueryStats: Statistics disabling
+  - ResetQueryStats: Statistics reset
+  - EnableSlowQueryLog and GetSlowQueries: Slow query tracking
+  - Query statistics tracking: Full lifecycle test
+
+#### Coverage Breakdown / 커버리지 세부사항
+
+**Select Options Functions (0% → 100%):**
+- `WithColumns()`: 0% → 100%
+- `WithOrderBy()`: 0% → 100%
+- `WithGroupBy()`: 0% → 100%
+- `WithHaving()`: 0% → 100%
+- `WithJoin()`: 0% → 100%
+- `WithLeftJoin()`: 0% → 100%
+- `WithRightJoin()`: 0% → 100%
+- `WithDistinct()`: 0% → 100%
+- `SelectWhere()`: 0% → 90%
+- `SelectOneWhere()`: 0% → 71.4%
+- `buildSelectQuery()`: 0% → 100%
+
+**Configuration Options Functions (0% → 100%):**
+- `WithConnMaxIdleTime()`: 0% → 100%
+- `WithConnectTimeout()`: 0% → 100%
+- `WithQueryTimeout()`: 0% → 100%
+- `WithMaxRetries()`: 0% → 100%
+- `WithRetryDelay()`: 0% → 100%
+- `WithLogger()`: 0% → 100%
+- `WithQueryLogging()`: 0% → 100%
+- `WithSlowQueryLogging()`: 0% → 100%
+- `WithSlowQueryThreshold()`: 0% → 100%
+- `WithHealthCheck()`: 0% → 100%
+- `WithTLS()`: 0% → 100%
+
+**Query Statistics Functions (0% → covered):**
+- `EnableQueryStats()`: 0% → 100%
+- `DisableQueryStats()`: 0% → 100%
+- `GetQueryStats()`: 0% → 100%
+- `ResetQueryStats()`: 0% → 100%
+- `EnableSlowQueryLog()`: 0% → 100%
+- `GetSlowQueries()`: 0% → 100%
+- `getStats()` (private): 0% → 100%
+- `reset()` (private): 0% → 100%
+- `getSlowQueries()` (private): 0% → 100%
+- `enableSlowQueryLog()` (private): 0% → 100%
+
+#### Technical Details / 기술 세부사항
+
+**Test Infrastructure:**
+- Real MySQL 8.0 containers via testcontainers-go
+- Context-aware operations with timeout testing
+- Comprehensive option combination testing
+- Statistics tracking validation
+- Slow query detection with custom handlers
+
+**Test Patterns:**
+- Table-driven tests for options
+- Functional option pattern validation
+- Configuration verification after client creation
+- Real database operations to validate functionality
+- Handler function testing (slow query callbacks)
+
+#### Remaining Coverage Targets / 남은 커버리지 목표
+
+**To reach 100% coverage:**
+- Retry mechanisms (retryableQuery, retryableExec)
+- Connection rotation (startConnectionRotation, rotateOneConnection, RotateNow)
+- Error utilities (Unwrap, isConnectionError, ensureConnected)
+- Metrics (GetCurrentConnectionIndex, GetRotationIndex)
+- Context variants (SelectWhere/SelectOneWhere with context)
+- Edge cases in partially covered functions
+
+---
+
 ## [v1.14.003] - 2025-10-20
 
 ### ✅ Tests / 테스트
