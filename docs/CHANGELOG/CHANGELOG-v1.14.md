@@ -10,6 +10,140 @@
 
 ---
 
+## [v1.14.002] - 2025-10-20
+
+### 📋 Documentation / 문서화
+
+**Test Improvement Roadmap Created / 테스트 개선 로드맵 생성**
+
+#### Added / 추가
+
+- **`docs/TEST_IMPROVEMENT_ROADMAP.md`**: Comprehensive test improvement plan
+  - 포괄적인 테스트 개선 계획
+  - Detailed task breakdown for all 13 packages
+  - 13개 패키지에 대한 상세 작업 분류
+  - Coverage analysis and prioritization
+  - 커버리지 분석 및 우선순위 지정
+  - Implementation strategies for each package
+  - 각 패키지별 구현 전략
+  - Timeline and success criteria
+  - 일정 및 성공 기준
+
+#### Roadmap Highlights / 로드맵 주요 내용
+
+**Phase 1: Critical Priority Packages (v1.14.003-006)**
+- database/mysql (1.3% → 85%+): Full CRUD, transactions, upsert operations
+- database/redis (0% → 80%+): Complete test suite with miniredis/testcontainers
+- fileutil (55.2% → 90%+): Write operations, permissions, large files
+- httputil (61.2% → 90%+): URL parsing, timeout/retry, mock server tests
+
+**Phase 2: Medium Priority Packages (v1.14.007-012)**
+- timeutil (62.0% → 90%+): Timezone, DST, leap year edge cases
+- stringutil (89.2% → 95%+): Unicode, large strings, fuzz testing
+- random (86.0% → 95%+): Statistical distribution, concurrency
+- websvrutil (89.5% → 95%+): Middleware chains, file operations
+- maputil (~95% → 98%+): Deep nesting, type conversion
+- logging (TBD → 90%+): File rotation, concurrent logging
+
+**Phase 3: Infrastructure (v1.14.013-016)**
+- internal/testhelper: Common test utilities
+- Docker-based integration test environment
+- Comprehensive benchmark suite
+- CI/CD enhancements with coverage gates
+
+**Phase 4: Final Validation (v1.14.017)**
+- Overall 90%+ coverage verification
+- Documentation updates
+- Coverage reports and badges
+
+#### Document Structure / 문서 구조
+
+1. **Current Coverage Status Table** / 현재 커버리지 상태 표
+   - All 13 packages with current/target coverage
+   - Priority classification (Critical/High/Medium/Low)
+
+2. **Detailed Task Breakdown** / 상세 작업 분류
+   - Problem analysis for each package
+   - Required test coverage with percentages
+   - Implementation strategies with code examples
+   - Test file structure recommendations
+   - Specific deliverables per task
+
+3. **Standard Development Workflow** / 표준 개발 워크플로우
+   - Version bump procedure
+   - Test development cycle
+   - Coverage verification steps
+   - Git commit standards
+   - CHANGELOG update process
+
+4. **Success Criteria** / 성공 기준
+   - Package-level criteria
+   - Project-level criteria
+   - Quality gates
+
+5. **Timeline Estimate** / 일정 예상
+   - 4-week timeline (26-38 hours estimated)
+   - Phased approach with clear milestones
+
+#### Technical Details / 기술 세부사항
+
+**Implementation Strategies Include:**
+- testcontainers for MySQL/Redis integration tests
+- miniredis for lightweight Redis unit tests
+- httptest for HTTP mock servers
+- Fuzz testing for stringutil/validation
+- Statistical tests for random package
+- Time mocking for timeutil
+- Concurrent access tests
+- Benchmark tests for performance-critical code
+
+**Test File Organization:**
+```
+package/
+├── existing_test.go
+├── new_feature_test.go
+├── edge_cases_test.go
+├── integration_test.go
+├── benchmark_test.go
+└── testhelper_test.go
+```
+
+#### References / 참조
+
+- CODE_TEST_MAKE_GUIDE.md: Testing standards and patterns
+- DEVELOPMENT_WORKFLOW_GUIDE.md: Development procedures
+- Go 1.18+ Fuzz testing framework
+- testcontainers-go for integration testing
+
+#### Impact / 영향
+
+This roadmap provides:
+- Clear path to 90%+ coverage across all packages
+- Systematic approach to test improvement
+- Prioritized task list (16 detailed tasks)
+- Estimated timeline and effort
+- Quality assurance framework
+- Foundation for continuous improvement
+
+이 로드맵은 다음을 제공합니다:
+- 모든 패키지에서 90% 이상 커버리지로 가는 명확한 경로
+- 체계적인 테스트 개선 접근법
+- 우선순위가 지정된 작업 목록 (16개 상세 작업)
+- 예상 일정 및 노력
+- 품질 보증 프레임워크
+- 지속적 개선을 위한 기반
+
+#### Next Steps / 다음 단계
+
+**v1.14.003**: Start Phase 1 with database/mysql package
+- Begin with highest priority (Critical - 1.3% coverage)
+- Implement testcontainers integration
+- Cover all CRUD operations
+- Add transaction tests
+- Target: 85%+ coverage
+
+---
+
 ## [v1.14.001] - 2025-10-20
 
 ### 🚀 Phase Initialization / 단계 초기화
