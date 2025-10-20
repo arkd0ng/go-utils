@@ -18,6 +18,66 @@ This file contains a high-level overview of major and minor versions. For detail
 
 ---
 
+## [v1.14.x] - Test Coverage Enhancement / 테스트 커버리지 강화 🚧 **IN PROGRESS**
+
+**Focus / 초점**: Comprehensive test coverage improvement across all packages / 모든 패키지의 포괄적인 테스트 커버리지 개선
+
+**Status / 상태**: 🚧 **In Progress** / 진행 중
+**Branch / 브랜치**: `main`
+**Latest Patch / 최신 패치**: v1.14.001 – Initial setup for test enhancement phase
+**Version Range / 버전 범위**: v1.14.001 ~ (in progress)
+
+**Detailed Changes / 상세 변경사항**: [docs/CHANGELOG/CHANGELOG-v1.14.md](docs/CHANGELOG/CHANGELOG-v1.14.md)
+
+### Goals / 목표 🎯
+
+**Test Coverage Enhancement / 테스트 커버리지 강화:**
+- 🎯 Achieve 90%+ coverage across all packages / 모든 패키지에서 90% 이상 커버리지 달성
+- 🎯 Add edge case testing / 엣지 케이스 테스트 추가
+- 🎯 Improve error path coverage / 에러 경로 커버리지 개선
+- 🎯 Add integration tests where applicable / 적용 가능한 곳에 통합 테스트 추가
+
+**Test Quality Improvements / 테스트 품질 개선:**
+- 🎯 Add table-driven tests for better maintainability / 유지보수성을 위한 테이블 기반 테스트 추가
+- 🎯 Add benchmark tests for performance-critical code / 성능 중요 코드의 벤치마크 테스트
+- 🎯 Add fuzz tests for input validation / 입력 검증을 위한 퍼즈 테스트
+- 🎯 Add example tests for documentation / 문서화를 위한 예제 테스트
+
+**Package-by-Package Coverage / 패키지별 커버리지:**
+- 🎯 random: Enhance randomness testing
+- 🎯 stringutil: Add edge cases for all 53 functions
+- 🎯 timeutil: Comprehensive timezone and edge case testing
+- 🎯 sliceutil: Add property-based tests for 95 functions
+- 🎯 maputil: Add concurrent access tests
+- 🎯 fileutil: Add filesystem error simulation
+- 🎯 httputil: Add HTTP client mock testing
+- 🎯 websvrutil: Add middleware integration tests
+- 🎯 logging: Add log rotation edge cases
+- 🎯 database: Add connection pool tests
+- 🎯 errorutil: Add error chain complexity tests
+- 🎯 validation: Maintain 100% coverage
+
+### Methodology / 방법론 📚
+
+**Coverage Analysis / 커버리지 분석:**
+- Use `go test -cover` for baseline coverage / 기본 커버리지를 위한 `go test -cover` 사용
+- Use `go test -coverprofile` for detailed analysis / 상세 분석을 위한 `go test -coverprofile` 사용
+- Identify uncovered branches and error paths / 커버되지 않은 분기와 에러 경로 식별
+
+**Test Writing Strategy / 테스트 작성 전략:**
+- Start with packages having lowest coverage / 가장 낮은 커버리지를 가진 패키지부터 시작
+- Focus on critical business logic first / 중요한 비즈니스 로직 우선 집중
+- Add edge cases and boundary tests / 엣지 케이스 및 경계 테스트 추가
+- Ensure all exported functions have tests / 모든 내보낸 함수에 테스트 보장
+
+**Quality Assurance / 품질 보증:**
+- All new tests must pass / 모든 새 테스트는 통과해야 함
+- No reduction in existing coverage / 기존 커버리지 감소 없음
+- Tests should be maintainable and readable / 테스트는 유지보수 가능하고 읽기 쉬워야 함
+- Follow Go testing best practices / Go 테스트 모범 사례 준수
+
+---
+
 ## [v1.13.x] - Validation Package / 검증 패키지 ✅ **COMPLETED**
 
 **Focus / 초점**: Fluent, type-safe validation library with 135+ built-in validators / 135개 이상의 내장 검증기를 가진 Fluent 검증 라이브러리

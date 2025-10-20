@@ -3,5 +3,5 @@
 
 app:
   name: go-utils
-  version: v1.13.041
+  version: v1.14.001
   description: A collection of frequently used utility functions for Golang development
