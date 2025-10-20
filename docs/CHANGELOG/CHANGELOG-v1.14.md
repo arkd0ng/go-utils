@@ -10,6 +10,120 @@
 
 ---
 
+## [v1.14.005] - 2025-10-20
+
+### ✅ Tests / 테스트
+
+**database/mysql: Retry, Rotation, Error & Utility Functions Integration Tests**
+
+#### Coverage Improvement / 커버리지 개선
+
+- **Before / 이전**: 77.7% (208 tests)
+- **After / 이후**: 80.6% (236 tests)
+- **Change / 변화**: +2.9 percentage points
+- **New Tests / 신규 테스트**: 28 subtests across 2 test files
+
+#### Added / 추가
+
+**`retry_rotation_integration_test.go` (19 subtests):**
+- ✅ **TestRetryMechanisms** (3 subtests):
+  - Retry on transient errors: Normal operation validation
+  - Retry exhaustion with non-retryable error: Immediate failure
+  - Context cancellation during retry: Timeout handling
+
+- ✅ **TestConnectionRotation** (5 subtests):
+  - Manual rotation with RotateNow: Credential refresh testing
+  - RotateNow without credential refresh function: Error handling
+  - Automatic rotation with ticker: Auto-rotation validation
+  - Rotation with credential refresh error: Failure handling
+  - Rotation on closed client: ErrClosed validation
+
+- ✅ **TestRetryWithRealErrors** (2 subtests):
+  - Syntax error should not retry: Immediate failure
+  - Duplicate key error should not retry: Immediate failure
+
+**`error_util_integration_test.go` (9 subtests):**
+- ✅ **TestErrorUtilities** (3 subtests):
+  - Error Unwrap functionality: DBError unwrapping
+  - Connection error detection with isConnectionError: Error classification
+  - ensureConnected functionality: Connection validation
+
+- ✅ **TestMetricsUtilities** (3 subtests):
+  - GetCurrentConnectionIndex: Connection index tracking
+  - GetRotationIndex with credential refresh: Rotation tracking
+  - GetRotationIndex without credential refresh: Default behavior
+
+- ✅ **TestContextVariants** (3 subtests):
+  - SelectWhere context variant: Context-aware selection
+  - SelectOneWhere context variant: Context-aware single row
+  - Transaction Query method: Tx.Query() testing
+
+#### Coverage Breakdown / 커버리지 세부사항
+
+**Retry Functions (0% → 100%):**
+- `executeWithRetry()`: Exponential backoff retry logic
+- `retryableQuery()`: 0% → 100%
+- `retryableExec()`: 0% → 100%
+- `isRetryableError()`: Error classification logic
+
+**Rotation Functions (0% → covered):**
+- `startConnectionRotation()`: 0% → covered (automatic rotation)
+- `rotateOneConnection()`: 0% → 100%
+- `RotateNow()`: 0% → 100%
+
+**Error Functions:**
+- `DBError.Unwrap()`: 0% → 100%
+- `isConnectionError()`: 0% → 100%
+
+**Utility Functions:**
+- `ensureConnected()`: 0% → covered
+- `GetCurrentConnectionIndex()`: 0% → 100%
+- `GetRotationIndex()`: 0% → 100%
+
+**Context Variants:**
+- `SelectWhere(ctx, ...)`: 0% → 100%
+- `SelectOneWhere(ctx, ...)`: 0% → 100%
+- `Tx.Query(ctx, ...)`: 0% → 100%
+
+#### Technical Details / 기술 세부사항
+
+**Retry Testing:**
+- Exponential backoff validation
+- Transient vs non-retryable error classification
+- Context timeout handling during retry
+- Real MySQL error testing (syntax, duplicate key)
+
+**Rotation Testing:**
+- Manual rotation with RotateNow()
+- Automatic ticker-based rotation
+- Credential refresh function testing
+- Error handling and closed client validation
+- Multi-pool rotation with round-robin
+
+**Error & Metrics Testing:**
+- Error unwrapping and type assertions
+- Connection error detection
+- Connection pool index tracking
+- Rotation index tracking across rotations
+
+**Context Variant Testing:**
+- Context-aware SelectWhere with options
+- Context-aware SelectOneWhere with options
+- Transaction Query method with context
+
+#### Remaining Coverage Targets / 남은 커버리지 목표
+
+**To reach 90-100% coverage (~20% remaining):**
+- Edge cases in partially covered functions (Begin 70%, Transaction 60%)
+- Error paths and timeout scenarios
+- Connection pool edge cases
+- Health check failure scenarios
+- TLS configuration edge cases
+- Concurrent operation stress testing
+- Connection failure and recovery scenarios
+
+---
+
 ## [v1.14.004] - 2025-10-20
 
 ### ✅ Tests / 테스트

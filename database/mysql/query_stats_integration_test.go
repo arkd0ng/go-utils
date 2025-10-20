@@ -69,7 +69,7 @@ func TestQueryStats(t *testing.T) {
 
 		// Get query stats / 쿼리 통계 가져오기
 		stats := client.GetQueryStats()
-		
+
 		if stats.TotalQueries == 0 {
 			t.Error("expected TotalQueries > 0")
 		}
@@ -203,7 +203,7 @@ func TestQueryStats(t *testing.T) {
 
 		// Get final stats / 최종 통계 가져오기
 		stats := client.GetQueryStats()
-		
+
 		if stats.TotalQueries == 0 {
 			t.Error("expected TotalQueries > 0")
 		}
