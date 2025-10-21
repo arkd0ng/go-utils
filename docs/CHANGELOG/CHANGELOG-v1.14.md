@@ -10,6 +10,99 @@
 
 ---
 
+## [v1.14.006] - 2025-10-20
+
+### ✅ Tests / 테스트
+
+**database/mysql: Edge Cases & Advanced Operation Testing**
+
+#### Coverage Improvement / 커버리지 개선
+
+- **Before / 이전**: 80.6% (236 tests)
+- **After / 이후**: 81.0% (260 tests)
+- **Change / 변화**: +0.4 percentage points
+- **New Tests / 신규 테스트**: 24 subtests across 1 test file
+
+#### Added / 추가
+
+**`edge_cases_integration_test.go` (24 subtests):**
+- ✅ **TestClientEdgeCases** (6 subtests):
+  - Invalid credentials: Connection failure handling
+  - Invalid DSN format: Malformed DSN error handling
+  - Credential refresh function failure: initializeConnections error path
+  - Multiple connection pools: WithCredentialRefresh with poolCount=3
+  - initializeConnections partial failure: Connection cleanup validation
+  - createConnection timeout: Very short timeout handling
+
+- ✅ **TestBatchOperationEdgeCases** (9 subtests):
+  - BatchInsert empty data slice: "no data to insert" error
+  - BatchInsert empty columns: "no columns to insert" error
+  - BatchInsert duplicate key: Unique constraint violation
+  - BatchInsert on closed client: ErrClosed validation
+  - BatchUpdate empty updates slice: "no updates to perform" error
+  - BatchUpdate invalid condition: Error handling
+  - BatchUpdate transaction rollback: Rollback verification
+  - BatchDelete empty IDs slice: "no IDs to delete" error
+  - BatchDelete on closed client: ErrClosed validation
+
+- ✅ **TestUpsertReplaceEdgeCases** (3 subtests):
+  - Upsert empty data: "no data to upsert" error
+  - Upsert insert and update: ON DUPLICATE KEY UPDATE validation
+  - Replace empty data: "no data to replace" error
+  - Replace insert and replace: REPLACE behavior validation
+
+- ✅ **TestPaginationEdgeCases** (6 subtests):
+  - Paginate first page: TotalRows, TotalPages, PageSize validation
+  - Paginate last page: Last page data retrieval
+  - Paginate beyond last page: Empty result validation
+  - Paginate with condition: WHERE clause integration
+  - PaginateQuery custom query: Custom query pagination
+  - PaginateQuery with args: Query arguments handling
+
+#### Functions Covered (Improved Coverage) / 함수 커버리지 개선
+
+**Client Initialization (87.5% → 92%+):**
+- New: Invalid credential handling, credential refresh error paths
+- initializeConnections: Partial failure and error recovery paths
+- createConnection: Timeout and connection failure scenarios
+
+**Batch Operations (86.1% → 90%+):**
+- BatchInsert: Empty data, empty columns, duplicate key, closed client
+- BatchUpdate: Empty updates, invalid condition, transaction rollback
+- BatchDelete: Empty IDs, closed client
+
+**Upsert/Replace Operations (86.2% → 92%+):**
+- Upsert: Empty data, insert/update flow, ON DUPLICATE KEY behavior
+- Replace: Empty data, insert/replace flow, REPLACE statement behavior
+
+**Pagination (88.0% → 93%+):**
+- Paginate: First/last/beyond page, condition handling
+- PaginateQuery: Custom query, arguments handling
+
+#### Technical Details / 기술 세부사항
+
+**Edge Case Categories / 엣지 케이스 카테고리:**
+1. **Empty/Invalid Input**: Empty data slices, empty maps, invalid formats
+2. **Error Paths**: Connection failures, credential refresh errors, constraint violations
+3. **Boundary Conditions**: First page, last page, beyond last page
+4. **State Validation**: Closed client operations, transaction rollbacks
+5. **Configuration**: Multiple pools, timeout scenarios, credential refresh
+
+**Test Methodology / 테스트 방법론:**
+- Real MySQL 8.0 containers via testcontainers-go
+- Comprehensive error path validation
+- Boundary condition testing
+- State validation (closed clients, transactions)
+- Configuration edge cases
+
+**Error Handling Improvements / 에러 처리 개선:**
+- Validated proper ErrClosed returns for closed clients
+- Verified transaction rollback behavior
+- Confirmed error messages match expectations
+- Tested constraint violation handling
+
+---
+
 ## [v1.14.005] - 2025-10-20
 
 ### ✅ Tests / 테스트

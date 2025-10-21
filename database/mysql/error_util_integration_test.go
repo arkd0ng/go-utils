@@ -58,7 +58,7 @@ func TestErrorUtilities(t *testing.T) {
 		var dbErr *DBError
 		if errors.As(err, &dbErr) {
 			t.Logf("Successfully unwrapped to DBError: %v", dbErr)
-			
+
 			// Try to unwrap further / 더 unwrap 시도
 			unwrapped := errors.Unwrap(err)
 			if unwrapped != nil {
