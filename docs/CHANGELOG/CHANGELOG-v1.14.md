@@ -5,8 +5,137 @@
 **Focus / 초점**: Comprehensive test coverage improvement across all packages  
 **포커스**: 모든 패키지의 포괄적인 테스트 커버리지 개선
 
-**Timeline / 타임라인**: 2025-10-20 ~ (in progress)  
+**Timeline / 타임라인**: 2025-10-20 ~ 2025-10-21  
 **Branch / 브랜치**: `main`
+
+---
+
+## [v1.14.007] - 2025-10-21
+
+### ✅ Tests / 테스트
+
+**database/mysql: Migration & Schema Inspection Edge Cases**
+
+#### Coverage Improvement / 커버리지 개선
+
+- **Before / 이전**: 81.0% (260 tests)
+- **After / 이후**: 81.2% (289 tests)
+- **Change / 변화**: +0.2 percentage points
+- **New Tests / 신규 테스트**: 29 subtests across 1 test file
+
+#### Added / 추가
+
+**`migration_schema_edge_cases_integration_test.go` (29 subtests):**
+- ✅ **TestMigrationOperationsEdgeCases** (11 subtests):
+  - CreateTable with ENGINE options: Custom engine configuration
+  - CreateTable with closing parenthesis: Schema format validation
+  - CreateTable invalid syntax: SQL syntax error handling
+  - CreateTableIfNotExists new table: Table creation with IF NOT EXISTS
+  - CreateTableIfNotExists existing table: Skip creation for existing tables
+  - DropTable existing table: Successful table drop
+  - DropTable nonexistent without ifExists: Error handling
+  - DropTable nonexistent with ifExists: Safe drop with IF EXISTS
+  - TruncateTable with data: Data removal validation
+  - TruncateTable nonexistent: Error handling for non-existent table
+  - CreateTable/DropTable complex scenarios: Multiple operations
+
+- ✅ **TestColumnOperationEdgeCases** (9 subtests):
+  - AddColumn basic: Simple column addition
+  - AddColumn with AFTER position: Column ordering with AFTER clause
+  - AddColumn with FIRST position: Column at beginning with FIRST
+  - AddColumn duplicate: Duplicate column error handling
+  - AddColumn to nonexistent table: Error handling
+  - DropColumn existing: Successful column removal
+  - DropColumn nonexistent: Non-existent column error
+  - DropColumn from nonexistent table: Table not found error
+  - ModifyColumn change type: Column type modification (INT to SMALLINT)
+  - ModifyColumn nonexistent: Non-existent column error
+
+- ✅ **TestSchemaInspectionEdgeCases** (9 subtests):
+  - GetColumns with various types: INT, VARCHAR, TIMESTAMP, ENUM types
+  - GetColumns nonexistent table: Error handling
+  - GetIndexes multiple indexes: PRIMARY, UNIQUE, regular indexes
+  - GetIndexes nonexistent table: Error handling
+  - GetPrimaryKey exists: Primary key column retrieval
+  - GetPrimaryKey nonexistent table: Error handling
+  - GetForeignKeys exists: Foreign key constraint validation
+  - GetForeignKeys nonexistent table: Empty result handling
+  - GetForeignKeys table without FK: Empty foreign key list
+
+#### Functions Covered (Improved Coverage) / 함수 커버리지 개선
+
+**Migration Operations (85%+ → 91%+):**
+- CreateTable: ENGINE options, closing parenthesis handling, invalid syntax
+- CreateTableIfNotExists: New table creation, existing table skip
+- DropTable: With/without IF EXISTS, error handling
+- TruncateTable: Data removal, non-existent table errors
+
+**Column Operations (85%+ → 92%+):**
+- AddColumn: Basic addition, AFTER/FIRST positioning, duplicate handling
+- DropColumn: Existing/non-existent columns, table validation
+- ModifyColumn: Type changes, non-existent column errors
+
+**Schema Inspection (87%+ → 94%+):**
+- GetColumns: Various data types, nullable/default/key/extra validation
+- GetIndexes: PRIMARY/UNIQUE/regular indexes, index type detection
+- GetPrimaryKey: Single/composite keys, non-existent table handling
+- GetForeignKeys: Constraint validation, ON DELETE/UPDATE rules
+
+#### Technical Details / 기술 세부사항
+
+**Schema Operation Categories / 스키마 작업 카테고리:**
+1. **DDL Operations**: CREATE, DROP, TRUNCATE table operations
+2. **Column Management**: ADD, DROP, MODIFY column operations
+3. **Metadata Inspection**: GetColumns, GetIndexes, GetPrimaryKey, GetForeignKeys
+4. **Error Handling**: Invalid syntax, non-existent objects, duplicate names
+5. **Complex Schemas**: Multi-column keys, foreign key constraints, indexes
+
+**Test Methodology / 테스트 방법론:**
+- Real MySQL 8.0 containers with FOREIGN KEY support
+- Parent-child table relationships for FK testing
+- Various column types: INT, VARCHAR, TIMESTAMP, ENUM
+- Index types: PRIMARY KEY, UNIQUE, regular indexes
+- Position specifications: AFTER, FIRST clauses
+
+**Schema Validation / 스키마 검증:**
+- Column properties: Name, Type, Nullable, Default, Key, Extra
+- Index properties: Name, Columns, Unique, IndexType
+- Foreign key properties: ConstraintName, ColumnName, ReferencedTable, ReferencedColumn
+- Auto-increment and timestamp default values
+
+#### Session Summary / 세션 요약
+
+**Total Progress / 전체 진행 상황:**
+- **Starting Coverage / 시작 커버리지**: 71.9% (v1.14.003)
+- **Current Coverage / 현재 커버리지**: 81.2% (v1.14.007)
+- **Total Improvement / 총 개선**: +9.3 percentage points
+- **Test Files Added / 추가된 테스트 파일**: 7 files
+- **Total Test Cases / 총 테스트 케이스**: 289+ subtests across 71+ test functions
+- **Commits Made / 커밋 완료**: 4 commits (v1.14.004, v1.14.005, v1.14.006, v1.14.007)
+
+**Coverage by Category / 카테고리별 커버리지:**
+- ✅ Select Options: 0% → 100% (+10 functions)
+- ✅ Configuration Options: 0% → 100% (+11 functions)
+- ✅ Query Statistics: 0% → 100% (+10 functions)
+- ✅ Retry Mechanisms: 0% → 100% (+2 functions)
+- ✅ Connection Rotation: 0% → 100% (+3 functions)
+- ✅ Error Utilities: 0% → 100% (+2 functions)
+- ✅ Metrics: 0% → 100% (+2 functions)
+- ✅ Client Edge Cases: 87.5% → 92%+ (initialization, credentials)
+- ✅ Batch Operations: 86% → 90%+ (insert, update, delete)
+- ✅ Upsert/Replace: 86% → 92%+ (conflict resolution)
+- ✅ Pagination: 88% → 93%+ (boundary conditions)
+- ✅ Migration: 85% → 91%+ (DDL operations)
+- ✅ Column Operations: 85% → 92%+ (ADD, DROP, MODIFY)
+- ✅ Schema Inspection: 87% → 94%+ (metadata queries)
+
+**Remaining Work / 남은 작업:**
+- 🔄 Transaction & Context: Begin, Transaction, Commit, Rollback edge cases (~6-8%)
+- 🔄 Complex Queries: Builder patterns, nested transactions, concurrent operations (~4-6%)
+- 🔄 Performance & Stress: Connection pool exhaustion, timeout scenarios (~3-4%)
+- 🔄 Final Gap Closure: Remaining uncovered lines, rare error paths (~5-7%)
+
+**Target / 목표**: 81.2% → 100% (remaining ~18.8%)
 
 ---
 
