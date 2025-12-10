@@ -146,7 +146,8 @@ func (l *Logger) log(level Level, msg string, keysAndValues ...interface{}) {
 
 	// Format: timestamp [LEVEL] prefix message key=value key=value...
 	// 형식: 타임스탬프 [레벨] 프리픽스 메시지 키=값 키=값...
-	logMsg = fmt.Sprintf("%s [%s] %s%s", timestamp, level.String(), prefix, msg)
+	levelStr := fmt.Sprintf("[%s]", level.String())
+	logMsg = fmt.Sprintf("%s %s %s%s", timestamp, levelStr, prefix, msg)
 
 	// Add structured key-value pairs
 	// 구조화된 키-값 쌍 추가
@@ -166,7 +167,21 @@ func (l *Logger) log(level Level, msg string, keysAndValues ...interface{}) {
 	if l.config.enableStdout {
 		colorMsg := logMsg
 		if l.config.enableColor {
-			colorMsg = fmt.Sprintf("%s%s%s", level.ColorCode(), logMsg, ResetColor())
+			// Apply color only to the level tag
+			// 레벨 태그에만 색상 적용
+			coloredLevel := fmt.Sprintf("%s%s%s", level.ColorCode(), levelStr, ResetColor())
+			colorMsg = fmt.Sprintf("%s %s %s%s", timestamp, coloredLevel, prefix, msg)
+			// Add structured key-value pairs for colored message
+			// 색상 메시지에 구조화된 키-값 쌍 추가
+			if len(keysAndValues) > 0 {
+				colorMsg += " "
+				for i := 0; i < len(keysAndValues); i += 2 {
+					if i+1 < len(keysAndValues) {
+						colorMsg += fmt.Sprintf("%v=%v ", keysAndValues[i], keysAndValues[i+1])
+					}
+				}
+			}
+			colorMsg += "\n"
 		}
 		l.stdoutWriter.Write([]byte(colorMsg))
 	}
